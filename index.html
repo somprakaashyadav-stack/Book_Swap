@@ -1,0 +1,171 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BookSwap | Peer-to-Peer Book Exchange</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <div class="hero-background"></div>
+    <header class="hero-bar fade-up">
+      <div class="brand-group">
+        <div class="brand-mark">📚</div>
+        <div>
+          <p class="eyebrow">Campus book exchange</p>
+          <h1>BookSwap</h1>
+        </div>
+      </div>
+      <button class="icon-button" id="themeToggle" aria-label="Toggle dark mode">🌙</button>
+    </header>
+
+    <main>
+      <section class="panel intro-panel fade-up">
+        <div>
+          <p class="eyebrow">Modern student library</p>
+          <h2>Share books, gain knowledge, and connect with classmates.</h2>
+          <p class="panel-copy">Add a book, generate an AI-powered summary, or request a copy with a friendly message crafted by Gemini.</p>
+        </div>
+      </section>
+
+      <section class="panel form-panel fade-up">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Add a Book</p>
+            <h3>List a new title for exchange</h3>
+          </div>
+          <span class="chip" id="bookCount">0 books listed</span>
+        </div>
+
+        <form id="bookForm" class="book-form">
+          <div class="field-row">
+            <div class="floating">
+              <input type="text" id="title" required autocomplete="off" placeholder=" ">
+              <label for="title">Book Title</label>
+            </div>
+            <div class="floating">
+              <input type="text" id="author" required autocomplete="off" placeholder=" ">
+              <label for="author">Author</label>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="floating">
+              <input type="number" id="year" required autocomplete="off" min="1500" max="2099" placeholder=" ">
+              <label for="year">Year</label>
+            </div>
+            <div class="floating">
+              <input type="text" id="owner" required autocomplete="off" placeholder=" ">
+              <label for="owner">Available With</label>
+            </div>
+          </div>
+
+          <div class="floating textarea-floating">
+            <textarea id="description" rows="4" readonly placeholder=" "></textarea>
+            <label for="description">Generated Description</label>
+          </div>
+
+          <div class="button-row">
+            <button type="button" class="primary-btn" id="generateBtn">✨ Generate Description</button>
+            <button type="submit" class="secondary-btn" id="addBookBtn" disabled>➕ Add Book</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel list-panel fade-up">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Available Books</p>
+            <h3>Browse the current catalogue</h3>
+          </div>
+          <div class="search-wrapper">
+            <input id="searchInput" type="text" placeholder="Search title, author, year or owner...">
+          </div>
+        </div>
+
+        <div id="bookList" class="book-grid"></div>
+        <div id="emptyState" class="empty-state hidden">
+          <div class="empty-illustration">📖</div>
+          <h4>No books yet</h4>
+          <p>Start by adding a title above. Gemini will help you create a professional summary.</p>
+        </div>
+      </section>
+
+      <section class="panel requests-panel fade-up">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Your Requests</p>
+            <h3>Requests for your books</h3>
+          </div>
+          <button class="secondary-btn" id="refreshRequestsBtn" style="width: auto; min-width: 140px;">🔄 Refresh</button>
+        </div>
+        <div id="ownerEmailPrompt" class="owner-prompt">
+          <p style="color: var(--text-secondary); margin: 0;">Enter your email to see requests for your books:</p>
+          <div style="display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-top: 16px;">
+            <input type="email" id="ownerEmail" placeholder="your-email@example.com" style="padding: 12px 16px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.06); color: var(--text-primary);">
+            <button class="primary-btn" id="loadRequestsBtn" style="width: auto; min-width: 120px; padding: 12px 20px;">Load</button>
+          </div>
+        </div>
+        <div id="requestsList" class="requests-list hidden"></div>
+        <div id="emptyRequests" class="empty-state hidden">
+          <div class="empty-illustration">📬</div>
+          <h4>No requests yet</h4>
+          <p>When students request your books, they'll appear here.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-bar fade-up">
+      <p>Ready to run locally | Powered by Gemini API</p>
+    </footer>
+  </div>
+
+  <div class="modal" id="requestModal" aria-hidden="true">
+    <div class="modal-card">
+      <button class="close-button" data-close="requestModal" aria-label="Close modal">×</button>
+      <span class="eyebrow">Request Book</span>
+      <h3 id="modalBookTitle">Request a book</h3>
+      <p class="modal-copy">Send a polite student request message with AI assistance.</p>
+
+      <form id="contactForm" class="modal-form">
+        <div class="floating">
+          <input type="text" id="studentName" required autocomplete="off" placeholder=" ">
+          <label for="studentName">Your Name</label>
+        </div>
+        <div class="floating">
+          <input type="email" id="studentEmail" required autocomplete="off" placeholder=" ">
+          <label for="studentEmail">Your Email</label>
+        </div>
+        <div class="floating textarea-floating">
+          <textarea id="message" rows="5" required placeholder=" "></textarea>
+          <label for="message">Message</label>
+        </div>
+
+        <div class="button-row modal-actions">
+          <button type="button" class="secondary-btn" id="autoFillBtn">🤖 Auto-fill Message</button>
+          <button type="submit" class="primary-btn" id="sendRequestBtn">Send Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="insightModal" aria-hidden="true">
+    <div class="modal-card insight-card">
+      <button class="close-button" data-close="insightModal" aria-label="Close modal">×</button>
+      <span class="eyebrow">AI Insight</span>
+      <h3 id="insightTitle">Book insight</h3>
+      <div id="insightContent" class="insight-content"></div>
+      <button class="secondary-btn close-modal" data-close="insightModal">Close</button>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+  <div id="loaderOverlay" class="loader-overlay hidden"><div class="spinner"></div></div>
+
+  <script src="scripts.js"></script>
+</body>
+</html>
